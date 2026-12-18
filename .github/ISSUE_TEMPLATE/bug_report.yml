@@ -1,0 +1,85 @@
+name: Bug report
+description: Something in AudioSync doesn't work as it should.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! The more detail you give, the faster it can be fixed.
+        Please check the [open issues](https://github.com/MiauwWare/AudioSync/issues) first, in case it's already been reported.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem. What did you see (or hear)?
+      placeholder: "Example: I plugged in my headset, but the game sound kept playing on my speakers."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+      placeholder: "Example: The sound moves to the headset."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: How can the bug be triggered? Number the steps.
+      placeholder: |
+        1. Log in with sound on the speakers ...
+        2. Plug in the headset (or switch the default device in Windows) ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: devices
+    attributes:
+      label: Your audio devices
+      description: |
+        Which devices you switch between (headset, speakers, USB, Bluetooth, monitor, ...) and how you switch
+        (plugging in, Windows sound settings, another program). Turn on `/async debug`, switch devices, and
+        paste the chat lines AudioSync prints.
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: AudioSync version
+      description: Shown in the CurseForge app, or in game via `/async changelog` (bottom left, "Installed").
+      placeholder: "v1.0.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: client
+    attributes:
+      label: Which game client?
+      description: "`/async help` tells you which one AudioSync thinks it is on."
+      options:
+        - Retail
+        - WoW Forever
+    validations:
+      required: true
+
+  - type: textarea
+    id: lua-error
+    attributes:
+      label: Lua error (if any)
+      description: |
+        Turn on errors with `/console scriptErrors 1`, `/reload`, and reproduce the bug. Copy the whole error here.
+        With BugSack/BugGrabber installed you can copy the error from there.
+      render: text
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Your operating system, other audio or sound addons you use, how often it happens, etc.

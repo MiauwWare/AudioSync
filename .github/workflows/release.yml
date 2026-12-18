@@ -1,0 +1,56 @@
+# Builds and uploads AudioSync to CurseForge (and a GitHub release) whenever a
+# version tag is pushed, e.g.:  git tag -a v1.0.0 -m v1.0.0 && git push origin v1.0.0
+#
+# One zip serves every supported client. The packager reads every number on the TOC's
+# `## Interface:` line and tags the CurseForge file with each matching game version:
+# 16xxx = WoW Forever, 12xxxx = Retail. Same project, same file.
+#
+# Setup (see RELEASING.md > One-time setup):
+#   - Repo secret CF_API_KEY  = CurseForge API token (https://legacy.curseforge.com/account/api-tokens)
+#   - ## X-Curse-Project-ID: <id> in AudioSync.toc (the packager reads the project from there)
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+      - "!**-alpha**" # drop this line to also publish alpha tags
+
+permissions:
+  contents: write # create the GitHub release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}
+      CF_API_TOKEN: ${{ secrets.CF_API_KEY }}
+      GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+      GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # packager needs history/tags for versioning and changelog
+
+      # CHANGELOG.md is the single source of the in-game What's new window. Fail the release if the
+      # generated ChangelogData.lua is stale or the newest heading is not this tag.
+      - name: Check in-game changelog
+        run: python3 tools/make_changelog.py --check
+
+      # Every supported client must stay on the Interface line, or that client silently loses the
+      # release (and players there get "out of date"). See RELEASING.md > Supported clients.
+      - name: Check supported clients in TOC
+        run: |
+          line=$(grep -m1 '^## Interface:' AudioSync.toc)
+          echo "$line"
+          echo "$line" | grep -Eq '(:|,) *16[0-9]{3}( *,|$)'  || { echo "::error::No WoW Forever (16xxx) interface in AudioSync.toc"; exit 1; }
+          echo "$line" | grep -Eq '(:|,) *1[2-9][0-9]{4}( *,|$)' || { echo "::error::No Retail (12xxxx+) interface in AudioSync.toc"; exit 1; }
+
+      # Without a project id or token the packager skips CurseForge and only makes a GitHub release.
+      # Fail instead, so a release never silently misses CurseForge. See RELEASING.md > One-time setup.
+      - name: Check CurseForge setup
+        run: |
+          grep -Eq '^## X-Curse-Project-ID: *[0-9]+' AudioSync.toc || { echo "::error::No '## X-Curse-Project-ID: <id>' in AudioSync.toc"; exit 1; }
+          [ -n "$CF_API_KEY" ] || { echo "::error::Repository secret CF_API_KEY is not set"; exit 1; }
+
+      - uses: BigWigsMods/packager@v2

@@ -1,0 +1,13 @@
+## Interface: 120107, 120105, 16001
+## Title: AudioSync
+## Notes: Game sound follows your computer's default audio device: switch to headphones or speakers and the sound restarts on the new device by itself. Made with love by Miauwware.
+## Author: Miauwware
+## Version: @project-version@
+## IconTexture: Interface\AddOns\AudioSync\media\logo
+## X-Category: Audio & Video
+## SavedVariables: AudioSyncDB
+
+Compat.lua
+Core.lua
+ChangelogData.lua
+Changelog.lua
