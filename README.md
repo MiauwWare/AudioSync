@@ -1,8 +1,7 @@
 # AudioSync
 
 Game sound follows your computer's default audio device. Plug in headphones, switch to your speakers, or pick
-another device in Windows, and the game's sound restarts on the new device by itself. No more
-`/run Sound_GameSystem_RestartSoundSystem()`.
+another device in Windows, and the game's sound restarts on the new device by itself.
 
 For this to work, set **Options > Audio > Output Device** to **System Default**. If you chose a specific
 device there, the game stays on that device and AudioSync does nothing.

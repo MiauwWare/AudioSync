@@ -6,6 +6,7 @@
 ## IconTexture: Interface\AddOns\AudioSync\media\logo
 ## X-Category: Audio & Video
 ## SavedVariables: AudioSyncDB
+## X-Curse-Project-ID: 1884117
 
 Compat.lua
 Core.lua
