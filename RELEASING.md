@@ -10,7 +10,7 @@ CurseForge for **WoW Forever and Retail** (one file, tagged with every client on
 `## Interface:` line) and creates a GitHub release.
 
 - Repository: https://github.com/MiauwWare/AudioSync
-- CurseForge project id: **not created yet** (`## X-Curse-Project-ID` in `AudioSync.toc`; see One-time setup).
+- CurseForge project id: **1884117** (`## X-Curse-Project-ID` in `AudioSync.toc`).
   A version tag uploads there.
 
 > **AI assistants:** pushing a tag publishes to every player. Never create or push a release tag, and never
@@ -164,6 +164,8 @@ until a release carries the new number (`/dump select(4, GetBuildInfo())` in gam
 and release a patch version.
 
 ## One-time setup
+
+Done (project 1884117, secret `CF_API_KEY` set). Kept for reference, e.g. when the token expires:
 
 1. Create the CurseForge project (World of Warcraft → Addons, category *Audio & Video*; avatar: `art/logo.png`;
    description: the README). Put its id in `AudioSync.toc`: `## X-Curse-Project-ID: <id>`, and in this file

@@ -6,7 +6,7 @@ local _, ns = ...
 -- Newest first. Blocks: { "h", title } | { "li", level, text } | { "p", text }.
 function ns.GetChangelogData()
 	return {
-		{ version = "Unreleased", date = nil, blocks = {
+		{ version = "v1.0.0", date = "2026-12-18", blocks = {
 			{ "h", "New" },
 			{ "li", 1, "|cffffd100Game sound follows your computer's default audio device.|r Plug in headphones, switch to your speakers, or pick another device in Windows, and the game's sound restarts on the new device by itself. No more |cff8fd3ff/run Sound_GameSystem_RestartSoundSystem()|r." },
 			{ "li", 1, "Works when the game's |cffffd100Output Device|r (Options > Audio) is set to |cffffd100System Default|r." },

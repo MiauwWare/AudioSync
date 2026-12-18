@@ -7,7 +7,7 @@ author, same patterns): BagPlanner, BetterTransmog, SpellMuter. When in doubt, d
 
 Author / credit: **Miauwware**. "Made with love by Miauwware" must stay in the TOC (`## Author`,
 `## Notes`), `/async help` and the README. Repository: https://github.com/MiauwWare/AudioSync.
-CurseForge project: **not created yet** (`## X-Curse-Project-ID` in the TOC; see RELEASING.md > One-time setup).
+CurseForge project id **1884117** (`## X-Curse-Project-ID` in the TOC): a pushed version tag uploads there.
 
 ## What it does (user requirements — do not regress)
 
