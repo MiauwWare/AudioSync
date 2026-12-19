@@ -18,19 +18,21 @@ CurseForge project id **1884117** (`## X-Curse-Project-ID` in the TOC): a pushed
 
 ## How detection works (read before touching Core.lua)
 
-- The game has **no API or event for "the OS default device changed"**. Two sources, both in `Compat.lua`:
-  - `Compat.GetSystemDefaultOutput()`: the voice chat device list (`C_VoiceChat.GetAvailableOutputDevices`)
-    marks the system default (`isSystemDefault`). Main source: a different default = restart. Can be nil
-    until the voice service connects.
-  - `Compat.GetOutputDriverList()`: the game's sound driver names joined. Used **only** while the voice list
-    is unavailable: a changed list (device added / removed) = restart.
-- Triggers: `SOUND_DEVICE_UPDATE`, `VOICE_CHAT_OUTPUT_DEVICES_UPDATED`, `VOICE_CHAT_ACTIVE_OUTPUT_DEVICE_UPDATED`
-  (registered at `PLAYER_LOGIN` with pcall, debounced 0.5 s), plus a safety-net `C_Timer.NewTicker`
-  (`db.poll`, default 2 s, `/async poll off`). The ticker exists because it is not verified that the client fires an
-  event for a default-only switch; if in-game testing shows the events always fire, the default can become 0.
-- **Never restart because of an event alone**: only when the value differs from the last seen one. A restart
-  itself fires device events; comparing values keeps that from looping. The first reading (login, `/async on`)
-  is a baseline and never restarts.
+- The game has **no API that says which device is the OS default**. Verified in game (2026-12-19): the voice
+  chat list (`C_VoiceChat.GetAvailableOutputDevices`) marks a fixed pseudo-device "Default System Device" as
+  `isSystemDefault`; its ID and name never change on a switch, so comparing it detects nothing. Two triggers:
+  - `VOICE_CHAT_OUTPUT_DEVICES_UPDATED`: fires when Windows switches the default device (verified). The event
+    itself is the signal: event = restart. Exception: if the voice list wasn't available at the previous
+    check (voice service just connected), it's a baseline, no restart (`Compat.HasVoiceOutputDevices`).
+  - `SOUND_DEVICE_UPDATE` + `Compat.GetOutputDriverList()` (game sound driver names joined): a changed list
+    (device added / removed) = restart.
+- Registered at `PLAYER_LOGIN` with pcall. Trailing debounce (`DEBOUNCE`, 1 s, `C_Timer.NewTimer` reset on each
+  event): one restart per burst. Login and `/async on` take a baseline and never restart.
+- **No polling** (user requirement): no ticker, no `OnUpdate`. Nothing runs between events. Earlier builds had a
+  safety-net ticker (`db.poll`, `/async poll`); it was removed and `db.poll` is cleared on load. Don't bring a
+  ticker back without the user's say.
+- **No restart loops**: device events for `QUIET_AFTER_RESTART` (3 s) after any restart are ignored, since a
+  restart can fire device events itself.
 - No automatic restart when the game's sound is off (`Sound_EnableAllSound`) or when the player picked a
   specific device in Options > Audio (`Sound_OutputDriverIndex` ≠ 0): the OS default doesn't matter then.
   `/async restart` always restarts.
@@ -49,12 +51,12 @@ CurseForge project id **1884117** (`## X-Curse-Project-ID` in the TOC): a pushed
 
 ## Saved data
 
-`AudioSyncDB` (account-wide): `enabled`, `announce`, `poll`, `debug`, `showWhatsNew`, `changelogWindow`,
+`AudioSyncDB` (account-wide): `enabled`, `announce`, `debug`, `showWhatsNew`, `changelogWindow`,
 `lastSeenVersion`. New settings: add to `ns.DEFAULTS` (Core.lua) and a slash command.
 
 ## Slash commands
 
-`/async` or `/audiosync` → status · `on` / `off` · `restart` · `quiet` · `poll <seconds> | off` · `debug` ·
+`/async` or `/audiosync` → status · `on` / `off` · `restart` · `quiet` · `debug` ·
 `changelog` · `whatsnew` · `help`.
 
 ## Releasing (CurseForge + GitHub)

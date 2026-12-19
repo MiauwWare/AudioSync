@@ -24,19 +24,14 @@ Compat.GetAddOnMetadata = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMe
 -- Audio devices
 ---------------------------------------------------------------------------
 
--- The system default output device, from the voice chat device list: key, display name.
--- nil when the list isn't available (voice service not connected, or no such API on this client).
-function Compat.GetSystemDefaultOutput()
-    if not (C_VoiceChat and C_VoiceChat.GetAvailableOutputDevices) then return nil end
+-- Is the voice chat output device list available (voice service connected)? Its
+-- VOICE_CHAT_OUTPUT_DEVICES_UPDATED event is how a Windows default-device switch shows up. The list itself
+-- can't tell which device is the default: the entry marked isSystemDefault is a fixed pseudo-device
+-- ("Default System Device") whose ID and name never change, so only the event carries the news.
+function Compat.HasVoiceOutputDevices()
+    if not (C_VoiceChat and C_VoiceChat.GetAvailableOutputDevices) then return false end
     local ok, devices = pcall(C_VoiceChat.GetAvailableOutputDevices)
-    if not ok or type(devices) ~= "table" then return nil end
-    for _, device in ipairs(devices) do
-        if device.isSystemDefault then
-            local name = device.displayName or "?"
-            return tostring(device.deviceID or name), name
-        end
-    end
-    return nil
+    return ok and type(devices) == "table" and #devices > 0
 end
 
 -- Every game sound driver, joined into one string (changes when a device is added or removed).

@@ -6,6 +6,12 @@ local _, ns = ...
 -- Newest first. Blocks: { "h", title } | { "li", level, text } | { "p", text }.
 function ns.GetChangelogData()
 	return {
+		{ version = "v1.0.1", date = "2026-12-19", blocks = {
+			{ "h", "Fixed" },
+			{ "li", 1, "|cffffd100Switching the default device in Windows now really moves the game sound.|r Before, AudioSync could miss the switch and the sound stayed on the old device." },
+			{ "h", "Improved" },
+			{ "li", 1, "|cffffd100No more background checking.|r AudioSync no longer checks your devices every few seconds: it only acts when the game reports a device change, so it does nothing at all the rest of the time. The |cff8fd3ff/async poll|r command is gone." },
+		} },
 		{ version = "v1.0.0", date = "2026-12-18", blocks = {
 			{ "h", "New" },
 			{ "li", 1, "|cffffd100Game sound follows your computer's default audio device.|r Plug in headphones, switch to your speakers, or pick another device in Windows, and the game's sound restarts on the new device by itself. No more |cff8fd3ff/run Sound_GameSystem_RestartSoundSystem()|r." },

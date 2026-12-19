@@ -10,11 +10,10 @@ device there, the game stays on that device and AudioSync does nothing.
 
 | Command | What it does |
 |---|---|
-| `/async` | Shows the status and the current default device |
+| `/async` | Shows the status |
 | `/async on` / `off` | Turns the automatic restart on or off |
 | `/async restart` | Restarts the game's sound now |
 | `/async quiet` | Turns the chat message on restart on or off |
-| `/async poll <seconds>` / `off` | Sets how often to check, as a backup to the game's device events (default 2) |
 | `/async debug` | Shows every device event in chat |
 | `/async changelog` | What's new |
 | `/async whatsnew` | Opens What's new by itself after an update (on or off) |

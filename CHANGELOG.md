@@ -1,5 +1,15 @@
 # AudioSync
 
+## v1.0.1 (2026-12-19)
+
+### Fixed
+
+- **Switching the default device in Windows now really moves the game sound.** Before, AudioSync could miss the switch and the sound stayed on the old device.
+
+### Improved
+
+- **No more background checking.** AudioSync no longer checks your devices every few seconds: it only acts when the game reports a device change, so it does nothing at all the rest of the time. The `/async poll` command is gone.
+
 ## v1.0.0 (2026-12-18)
 
 ### New

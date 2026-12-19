@@ -4,13 +4,12 @@
 -- /run Sound_GameSystem_RestartSoundSystem() yourself.
 --
 -- The game has no API for "the OS default device changed". What it does have (see Compat.lua):
---   * The voice chat device list marks the system default device. This is the main source: a different
---     default = restart.
---   * The game sound driver list. Used only when the voice chat list isn't available (voice service not
---     connected): a changed list = restart.
--- Checked on the device events (debounced), plus an optional cheap check every few seconds as a safety net
--- in case the client fires no event for a default-only switch (`/async poll off` turns it off).
--- A restart never triggers another one: only a change compared with the last seen device restarts.
+--   * VOICE_CHAT_OUTPUT_DEVICES_UPDATED: the voice chat service fires it when Windows switches the default
+--     device. The device list can't say which device is the default now (its "system default" entry is a
+--     fixed pseudo-device), so the event itself is the signal: event = restart.
+--   * SOUND_DEVICE_UPDATE + the game sound driver list: a changed list (device added or removed) = restart.
+-- No polling: nothing runs between events. Events are debounced (one restart per burst), and events right
+-- after a restart are ignored, so a restart can't set off another one.
 -- See CLAUDE.md for the design rules this file must keep.
 
 local ADDON, ns = ...
@@ -21,7 +20,6 @@ ns.CREDIT = "Made with love by Miauwware"
 ns.DEFAULTS = {
     enabled = true,
     announce = true,      -- one chat line when the sound restarts
-    poll = 2,             -- seconds between safety-net checks; 0 = events only
     debug = false,        -- chat line for every device event and check
     showWhatsNew = false, -- opt-in: open the What's new window once after an update (else a chat line)
     changelogWindow = {}, -- What's new window: point, relPoint, x, y, height
@@ -29,9 +27,13 @@ ns.DEFAULTS = {
 }
 
 local db
-local lastVoiceKey, lastDriverKey -- last seen value per source (nil = no baseline yet)
-local checkPending = false
-local ticker
+local voiceReady = false   -- voice device list was available at the last check (else the next event is a baseline)
+local lastDriverKey        -- last seen game sound driver list (nil = no baseline yet)
+local pendingTimer, pendingVoice, pendingDriver
+local quietUntil = 0       -- GetTime() before which device events are ignored (they come from our own restart)
+
+local DEBOUNCE = 1         -- seconds of no device events before acting
+local QUIET_AFTER_RESTART = 3
 
 local C_Timer = C_Timer
 
@@ -86,52 +88,50 @@ local function Restart(reason, manual)
         end
     end
     Compat.RestartSound()
+    quietUntil = GetTime() + QUIET_AFTER_RESTART
     if manual or db.announce then ns.Print(reason) end
 end
 
-local function Check(source)
-    checkPending = false
+-- Take the current state as the baseline, without restarting (login, /async on).
+local function Baseline()
+    voiceReady = Compat.HasVoiceOutputDevices()
+    lastDriverKey = Compat.GetOutputDriverList()
+end
+
+local function Check()
+    pendingTimer = nil
+    local voice, driver = pendingVoice, pendingDriver
+    pendingVoice, pendingDriver = false, false
     if not db.enabled then return end
 
-    local voiceKey, voiceName = Compat.GetSystemDefaultOutput()
-    if voiceKey then
-        if lastVoiceKey and voiceKey ~= lastVoiceKey then
-            lastVoiceKey = voiceKey
-            Debug(("%s: default device is now %s."):format(source, voiceName))
-            Restart(("Default audio device changed to |cffffd100%s|r, sound restarted."):format(voiceName))
-            return
-        end
-        lastVoiceKey = voiceKey
-        -- Keep the driver baseline current too, so a later fallback doesn't see an old list as a change.
-        lastDriverKey = Compat.GetOutputDriverList() or lastDriverKey
+    local wasVoiceReady = voiceReady
+    voiceReady = Compat.HasVoiceOutputDevices()
+    local driverKey = Compat.GetOutputDriverList()
+    local driversChanged = driver and lastDriverKey ~= nil and driverKey ~= nil and driverKey ~= lastDriverKey
+    lastDriverKey = driverKey or lastDriverKey
+
+    if driversChanged then
+        Restart("Audio devices changed, sound restarted.")
+    elseif voice and wasVoiceReady and voiceReady then
+        Restart("Default audio device changed, sound restarted.")
+    elseif voice then
+        Debug("Voice chat device list just became available: baseline, no restart.")
+    else
+        Debug("No device change.")
+    end
+end
+
+-- Device events come in bursts while Windows switches; act once they have settled.
+local function OnDeviceEvent(event)
+    if not db.enabled then return end
+    if GetTime() < quietUntil then
+        Debug("Event: " .. event .. " (right after a restart, ignored)")
         return
     end
-
-    local driverKey = Compat.GetOutputDriverList()
-    if driverKey then
-        if lastDriverKey and driverKey ~= lastDriverKey then
-            lastDriverKey = driverKey
-            Debug(source .. ": the list of audio devices changed.")
-            Restart("Audio devices changed, sound restarted.")
-            return
-        end
-        lastDriverKey = driverKey
-    end
-end
-
--- Device events often come in bursts while Windows switches; check once things have settled.
-local function ScheduleCheck(event)
     Debug("Event: " .. event)
-    if checkPending or not db.enabled then return end
-    checkPending = true
-    C_Timer.After(0.5, function() Check(event) end)
-end
-
-local function UpdateTicker()
-    if ticker then ticker:Cancel(); ticker = nil end
-    if db.enabled and (db.poll or 0) > 0 then
-        ticker = C_Timer.NewTicker(db.poll, function() if not checkPending then Check("Check") end end)
-    end
+    if event == "SOUND_DEVICE_UPDATE" then pendingDriver = true else pendingVoice = true end
+    if pendingTimer then pendingTimer:Cancel() end
+    pendingTimer = C_Timer.NewTimer(DEBOUNCE, Check)
 end
 
 ---------------------------------------------------------------------------
@@ -141,7 +141,6 @@ end
 local DEVICE_EVENTS = {
     "SOUND_DEVICE_UPDATE",
     "VOICE_CHAT_OUTPUT_DEVICES_UPDATED",
-    "VOICE_CHAT_ACTIVE_OUTPUT_DEVICE_UPDATED",
 }
 
 ns.RegisterEvent("ADDON_LOADED", function(_, name)
@@ -153,15 +152,15 @@ ns.RegisterEvent("ADDON_LOADED", function(_, name)
     for k, v in pairs(ns.DEFAULTS) do
         if db[k] == nil then db[k] = type(v) == "table" and CopyTable(v) or v end
     end
+    db.poll = nil -- removed setting (the safety-net check is gone)
 end)
 
 ns.RegisterEvent("PLAYER_LOGIN", function()
     for _, event in ipairs(DEVICE_EVENTS) do
         -- pcall: an event this client lacks is skipped instead of raising an error
-        pcall(ns.RegisterEvent, event, ScheduleCheck)
+        pcall(ns.RegisterEvent, event, OnDeviceEvent)
     end
-    Check("Login") -- baseline: never restarts at login
-    UpdateTicker()
+    Baseline() -- never restarts at login
 end)
 
 ---------------------------------------------------------------------------
@@ -171,14 +170,10 @@ end)
 local function OnOff(v) return v and "|cff00ff00on|r" or "|cffff4040off|r" end
 
 local function Status()
-    ns.Print(("Automatic restart: %s. Chat message: %s. Safety-net check: %s."):format(
-        OnOff(db.enabled), OnOff(db.announce),
-        (db.poll or 0) > 0 and ("every " .. db.poll .. " s") or "|cffff4040off|r"))
-    local _, voiceName = Compat.GetSystemDefaultOutput()
-    if voiceName then
-        ns.Print("System default device: |cffffd100" .. voiceName .. "|r")
-    else
-        ns.Print("The system default device isn't known yet (voice chat not connected); watching the device list instead.")
+    ns.Print(("Automatic restart: %s. Chat message: %s."):format(OnOff(db.enabled), OnOff(db.announce)))
+    if not Compat.HasVoiceOutputDevices() then
+        ns.Print("Voice chat isn't connected yet, so for now only adding or removing a device is noticed "
+            .. "(not switching the default in Windows).")
     end
     if not Compat.UsesSystemDefaultOutput() then
         ns.Print("Note: the game's Sound options use a specific device, not System Default, so AudioSync won't restart. "
@@ -191,7 +186,6 @@ local HELP = {
     "/async on | off - turn the automatic restart on or off",
     "/async restart - restart the game's sound now",
     "/async quiet - toggle the chat message on restart",
-    "/async poll <seconds> | off - safety-net check interval (default 2)",
     "/async debug - toggle showing every device event",
     "/async changelog - what's new",
     "/async whatsnew - toggle opening What's new after an update",
@@ -199,31 +193,18 @@ local HELP = {
 
 function ns.RunCommand(msg)
     if not db then return end
-    local cmd, arg = (msg or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
+    local cmd = (msg or ""):lower():match("^%s*(%S*)")
     if cmd == "" or cmd == "status" then
         Status()
     elseif cmd == "on" or cmd == "off" then
         db.enabled = cmd == "on"
-        if db.enabled then lastVoiceKey, lastDriverKey = nil, nil; Check("Enable") end
-        UpdateTicker()
+        if db.enabled then Baseline() end
         ns.Print("Automatic restart " .. OnOff(db.enabled) .. ".")
     elseif cmd == "restart" then
         Restart("Sound restarted.", true)
     elseif cmd == "quiet" then
         db.announce = not db.announce
         ns.Print("Chat message on restart " .. OnOff(db.announce) .. ".")
-    elseif cmd == "poll" then
-        local n = tonumber(arg)
-        if arg == "off" or n == 0 then
-            db.poll = 0
-        elseif n and n >= 1 then
-            db.poll = n
-        else
-            ns.Print("Usage: /async poll <seconds, 1 or more> | off")
-            return
-        end
-        UpdateTicker()
-        ns.Print(db.poll > 0 and ("Safety-net check every " .. db.poll .. " s.") or "Safety-net check off (events only).")
     elseif cmd == "debug" then
         db.debug = not db.debug
         ns.Print("Debug " .. OnOff(db.debug) .. ".")

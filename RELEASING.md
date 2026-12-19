@@ -67,15 +67,15 @@ prints which client the addon thinks it is on. Set Options > Audio > Output Devi
 `/reload`, and check at least:
 
 - [ ] No Lua errors on login or `/reload` (turn on `/console scriptErrors 1`).
-- [ ] `/async` shows the status and your current default device.
+- [ ] `/async` shows the status.
 - [ ] `/async debug`, then change the default output device in Windows (sound settings, or plug in a
       headset): one *sound restarted* line, and the game sound now plays on the new device. Switch back:
       same. No restart at login and no repeated restarts.
 - [ ] Unplug the current default device: the sound moves to the next one.
 - [ ] Choose a specific device under Output Device: switching in Windows no longer restarts the sound.
 - [ ] `/async off`: switching does nothing; `/async on`: it works again. `/async restart` always restarts.
-- [ ] `/async poll off`: does switching still restart (the game reports the change itself)? Note it in
-      CLAUDE.md if it changed. `/async poll 2` back.
+- [ ] With `/async debug` on, a Windows default-only switch (both devices stay plugged in) shows
+      `VOICE_CHAT_OUTPUT_DEVICES_UPDATED` and one restart; no restart from zoning, `/reload` or login.
 - [ ] `/async changelog` shows the new notes correctly.
 - [ ] Anything specific to the changes in this release.
 
