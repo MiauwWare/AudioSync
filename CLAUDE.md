@@ -45,7 +45,7 @@ CurseForge project id **1884117** (`## X-Curse-Project-ID` in the TOC): a pushed
 | `Compat.lua` | Per-client differences and every audio API call; `CreatePanelFrame`, `GetAddOnMetadata`. |
 | `Core.lua` | DB defaults, event bus (`ns.RegisterEvent`), `ns.Print`, the detection + restart, slash commands. |
 | `ChangelogData.lua` | **GENERATED** from `CHANGELOG.md` by `tools/make_changelog.py`. Never edit by hand. |
-| `Changelog.lua` | What's new window: one line per change, details (and picture) on click, everything since the player's last version merged after an update; "All versions" is one list, indented by major > minor > patches; the same file in all of Miauwware's addons except `COMMAND`; after an update it opens once, or one chat line if `showWhatsNew` is off (default on). |
+| `Changelog.lua` | What's new window: one line per change, details (and picture) on click, everything since the player's last version merged after an update; "All versions" is one flat list, newest first; the same file in all of Miauwware's addons except `COMMAND`; after an update it opens once, or one chat line if `showWhatsNew` is off (default on). |
 | `tools/make_logo.py` | Logo generator (gold cat-eared speaker, blue sync arrows, purple tile). Rerun after editing; never hand-edit outputs. |
 | `media/logo.tga` | 64x64 in-game icon. Shipped. `art/` (CurseForge avatar) and `tools/` are not shipped. |
 
