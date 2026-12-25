@@ -45,14 +45,14 @@ CurseForge project id **1884117** (`## X-Curse-Project-ID` in the TOC): a pushed
 | `Compat.lua` | Per-client differences and every audio API call; `CreatePanelFrame`, `GetAddOnMetadata`. |
 | `Core.lua` | DB defaults, event bus (`ns.RegisterEvent`), `ns.Print`, the detection + restart, slash commands. |
 | `ChangelogData.lua` | **GENERATED** from `CHANGELOG.md` by `tools/make_changelog.py`. Never edit by hand. |
-| `Changelog.lua` | What's new window (same as BetterTransmog's); after an update one chat line, or the window if `showWhatsNew`. |
+| `Changelog.lua` | What's new window: one line per change, details (and picture) on click, everything since the player's last version merged after an update; "All versions" is one list, indented by major > minor > patches; the same file in all of Miauwware's addons except `COMMAND`; after an update it opens once, or one chat line if `showWhatsNew` is off (default on). |
 | `tools/make_logo.py` | Logo generator (gold cat-eared speaker, blue sync arrows, purple tile). Rerun after editing; never hand-edit outputs. |
 | `media/logo.tga` | 64x64 in-game icon. Shipped. `art/` (CurseForge avatar) and `tools/` are not shipped. |
 
 ## Saved data
 
 `AudioSyncDB` (account-wide): `enabled`, `announce`, `debug`, `showWhatsNew`, `changelogWindow`,
-`lastSeenVersion`. New settings: add to `ns.DEFAULTS` (Core.lua) and a slash command.
+`lastSeenVersion`, `whatsNewTurnedOn` (`showWhatsNew` was turned on once for existing players). New settings: add to `ns.DEFAULTS` (Core.lua) and a slash command.
 
 ## Slash commands
 
@@ -67,6 +67,10 @@ release, and never push to `main`, without the user's explicit go-ahead for that
 Changelog: `CHANGELOG.md` is the single source (CurseForge + in-game What's new via `ChangelogData.lua`),
 same subset and rules as BagPlanner. New work goes under `## Unreleased`. Always run
 `python tools/make_changelog.py` after editing it.
+
+Each note is one line in the window: `- **Name.** One short sentence.` Everything after that sentence, and nested
+bullets, show when the player opens the line; end them with `Where: ...`. Pictures are optional:
+`media/whats-new/<name-in-lower-case-with-dashes>.jpg`, 512x256 or 1024x512; icons for new features: `tools/whats_new_icons.json`.
 
 ## Conventions
 

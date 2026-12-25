@@ -3,20 +3,46 @@
 local _, ns = ...
 
 -- Wrapped in a function: these tables are only built when the What's new window first opens.
--- Newest first. Blocks: { "h", title } | { "li", level, text } | { "p", text }.
+-- Newest first. Items: name (may be missing), line (its one sentence), more (details), icon, picture.
 function ns.GetChangelogData()
 	return {
-		{ version = "v1.0.1", date = "2026-12-19", blocks = {
-			{ "h", "Fixed" },
-			{ "li", 1, "|cffffd100Switching the default device in Windows now really moves the game sound.|r Before, AudioSync could miss the switch and the sound stayed on the old device." },
-			{ "h", "Improved" },
-			{ "li", 1, "|cffffd100No more background checking.|r AudioSync no longer checks your devices every few seconds: it only acts when the game reports a device change, so it does nothing at all the rest of the time. The |cff8fd3ff/async poll|r command is gone." },
-		} },
-		{ version = "v1.0.0", date = "2026-12-18", blocks = {
-			{ "h", "New" },
-			{ "li", 1, "|cffffd100Game sound follows your computer's default audio device.|r Plug in headphones, switch to your speakers, or pick another device in Windows, and the game's sound restarts on the new device by itself. No more |cff8fd3ff/run Sound_GameSystem_RestartSoundSystem()|r." },
-			{ "li", 1, "Works when the game's |cffffd100Output Device|r (Options > Audio) is set to |cffffd100System Default|r." },
-			{ "li", 1, "|cff8fd3ff/async|r shows the current default device; |cff8fd3ff/async restart|r restarts the sound by hand; |cff8fd3ff/async help|r lists every command." },
-		} },
+		{ version = "Unreleased", date = nil,
+			sections = {
+				{ title = "Improved", items = {
+					{ name = "A new What's new window", line = "It shows the changes at a glance and opens by itself after an update.", more = {
+						"Click a line to read more about it.",
+						"The \"All versions\" button takes you to the notes of any earlier version.",
+						"It is now on for everyone. To turn it off, untick \"Show this after an update\" at the bottom of the window. It then stays off.",
+					} },
+				} },
+			} },
+		{ version = "v1.0.1", date = "2026-12-19",
+			sections = {
+				{ title = "Fixed", items = {
+					{ name = "Switching the default device in Windows", line = "This now really moves the game sound.", more = {
+						"Before, AudioSync could miss the switch and the sound stayed on the old device.",
+					} },
+				} },
+				{ title = "Improved", items = {
+					{ name = "No more background checking", line = "AudioSync only acts when the game reports a device change.", more = {
+						"It no longer checks your devices every few seconds, so it does nothing at all the rest of the time.",
+						"The |cff8fd3ff/async poll|r command is gone.",
+					} },
+				} },
+			} },
+		{ version = "v1.0.0", date = "2026-12-18",
+			sections = {
+				{ title = "New", items = {
+					{ name = "Game sound follows your computer's default audio device", line = "Plug in headphones, and the sound moves to them.", icon = 134227, more = {
+						"It also works when you switch to your speakers or pick another device in Windows: the game's sound restarts on the new device by itself.",
+						"No more |cff8fd3ff/run Sound_GameSystem_RestartSoundSystem()|r.",
+						"Works when the game's |cffffd100Output Device|r (Options > Audio) is set to |cffffd100System Default|r.",
+					} },
+					{ name = "Slash commands", line = "Type |cff8fd3ff/async|r to see the current default device.", icon = 134327, more = {
+						"|cff8fd3ff/async restart|r restarts the sound by hand.",
+						"|cff8fd3ff/async help|r lists every command.",
+					} },
+				} },
+			} },
 	}
 end

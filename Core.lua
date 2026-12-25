@@ -21,9 +21,10 @@ ns.DEFAULTS = {
     enabled = true,
     announce = true,      -- one chat line when the sound restarts
     debug = false,        -- chat line for every device event and check
-    showWhatsNew = false, -- opt-in: open the What's new window once after an update (else a chat line)
-    changelogWindow = {}, -- What's new window: point, relPoint, x, y, height
+    showWhatsNew = true,  -- open the What's new window once after an update (off: a chat line)
+    changelogWindow = {}, -- What's new window: point, relPoint, x, y, tall (height, once resized)
     -- lastSeenVersion (no default): the addon version the player last logged in with
+    -- whatsNewTurnedOn (no default): showWhatsNew was turned on once, for everyone
 }
 
 local db
@@ -152,6 +153,9 @@ ns.RegisterEvent("ADDON_LOADED", function(_, name)
     for k, v in pairs(ns.DEFAULTS) do
         if db[k] == nil then db[k] = type(v) == "table" and CopyTable(v) or v end
     end
+    -- showWhatsNew was off by default at first, and that "off" is saved for everyone who has the addon.
+    -- Turn it on once; a player who turns it off after this keeps it off.
+    if not db.whatsNewTurnedOn then db.whatsNewTurnedOn, db.showWhatsNew = true, true end
     db.poll = nil -- removed setting (the safety-net check is gone)
 end)
 
