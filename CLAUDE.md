@@ -46,6 +46,8 @@ CurseForge project id **1884117** (`## X-Curse-Project-ID` in the TOC): a pushed
 | `Core.lua` | DB defaults, event bus (`ns.RegisterEvent`), `ns.Print`, the detection + restart, slash commands. |
 | `ChangelogData.lua` | **GENERATED** from `CHANGELOG.md` by `tools/make_changelog.py`. Never edit by hand. |
 | `Changelog.lua` | What's new window: one line per change, details (and picture) on click, everything since the player's last version merged after an update; "All versions" is one flat list, newest first; the same file in all of Miauwware's addons except `COMMAND`; after an update it opens once, or one chat line if `showWhatsNew` is off (default on). |
+| `README.md` | Short on purpose: what it is, how to start, links. Only changes for a big new feature. Not the place for details. |
+| `docs/GUIDE.md` | How every feature, command and setting works **now**. Update it when behavior changes. Not shipped. |
 | `tools/make_logo.py` | Logo generator (gold cat-eared speaker, blue sync arrows, purple tile). Rerun after editing; never hand-edit outputs. |
 | `media/logo.tga` | 64x64 in-game icon. Shipped. `art/` (CurseForge avatar) and `tools/` are not shipped. |
 
@@ -62,15 +64,24 @@ CurseForge project id **1884117** (`## X-Curse-Project-ID` in the TOC): a pushed
 ## Releasing (CurseForge + GitHub)
 
 **Follow [RELEASING.md](RELEASING.md)**. Pushing a release tag publishes to all players: never tag or push a
-release, and never push to `main`, without the user's explicit go-ahead for that version.
+release, and never push to `main`, without the user's explicit go-ahead for that version. Beta tags (`vX.Y.Z-beta1`)
+go to testers only (RELEASING.md > Beta versions for testers) and need the same go-ahead.
 
 Changelog: `CHANGELOG.md` is the single source (CurseForge + in-game What's new via `ChangelogData.lua`),
 same subset and rules as BagPlanner. New work goes under `## Unreleased`. Always run
 `python tools/make_changelog.py` after editing it.
 
+**Make it look as nice as it can (user requirement, for every note and every release):** every note under New has a fitting icon
+in `tools/whats_new_icons.json`, not the same one as its neighbors (`make_changelog.py --check` fails without one). **Before a
+release or a beta**, go through all its notes: wherever a player would like to see it, the note gets a picture (the script lists the
+New notes without one). Bring the way the screenshots are made up to date first: what to show and how is written down in
+RELEASING.md > Update the changelog. Look at every picture before it goes out.
+
 Each note is one line in the window: `- **Name.** One short sentence.` Everything after that sentence, and nested
 bullets, show when the player opens the line; end them with `Where: ...`. Pictures are optional:
 `media/whats-new/<name-in-lower-case-with-dashes>.jpg`, 512x256 or 1024x512; icons for new features: `tools/whats_new_icons.json`.
+The script adds the picture links below the notes in `CHANGELOG.md` itself; never write them by hand, and never move or
+rename a released picture in `media/whats-new/` (CurseForge loads them from the main branch).
 
 ## Conventions
 
