@@ -10,7 +10,7 @@
 --   * SOUND_DEVICE_UPDATE + the game sound driver list: a changed list (device added or removed) = restart.
 -- No polling: nothing runs between events. Events are debounced (one restart per burst), and events right
 -- after a restart are ignored, so a restart can't set off another one.
--- See CLAUDE.md for the design rules this file must keep.
+-- See AGENTS.md for the design rules this file must keep.
 
 local ADDON, ns = ...
 local Compat = ns.Compat

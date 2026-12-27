@@ -1,4 +1,4 @@
-## Interface: 120107, 120105, 16001
+## Interface: 120107, 16001
 ## Title: AudioSync
 ## Notes: Game sound follows your computer's default audio device: switch to headphones or speakers and the sound restarts on the new device by itself. Made with love by Miauwware.
 ## Author: Miauwware

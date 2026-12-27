@@ -5,9 +5,8 @@ manual-changelog:
   markup-type: markdown
 
 ignore:
-  - CLAUDE.md
+  - AGENTS.md
   - RELEASING.md
-  - .claude
   - .github
   - .gitignore
   - .pkgmeta
