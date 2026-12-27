@@ -1,20 +1,28 @@
-# AudioSync
+# <img src="https://raw.githubusercontent.com/MiauwWare/AudioSync/main/art/logo.png" alt="" width="48" align="absmiddle"> AudioSync
 
-Game sound follows your computer's default audio device. Plug in headphones, switch to your speakers, or pick
-another device in Windows, and the game's sound restarts on the new device by itself.
+You plug in your headphones, but the game keeps playing through your speakers. AudioSync fixes that: **the game's sound
+follows your computer's default audio device**. Plug something in, unplug it, or pick another device in Windows, and the
+sound moves there by itself.
 
-Works on **WoW Forever** and **Retail**, from the same download.
+Works on **WoW Forever** and **Retail**.
+
+<a href="https://www.curseforge.com/projects/1884117"><img src="https://img.shields.io/badge/Download_from_CurseForge-F16436?style=flat&logo=curseforge&logoColor=white" alt="Download from CurseForge" width="300"></a>
 
 ## Getting started
 
-Set **Options > Audio > Output Device** to **System Default**. That's all: AudioSync does the rest, and does
-nothing until a device changes. Type `/async` to see its status.
+1. In the game, open **Options > Audio** and check that **Output Device** says **System Default**.
+2. That's all. Switch to another device, and the sound follows a moment later.
 
-## More
+## Good to know
 
-- [Guide](https://github.com/MiauwWare/AudioSync/blob/main/docs/GUIDE.md): every command, and what to check when the sound doesn't move
+- **Does it work?** Type `/async`: it tells you if something is still missing.
+- **Light**: it does nothing until a device changes.
+
+## Help and updates
+
+- [Guide](https://github.com/MiauwWare/AudioSync/blob/main/docs/GUIDE.md): what to check when the sound doesn't move, and every command
 - [What's new](https://github.com/MiauwWare/AudioSync/blob/main/CHANGELOG.md): the changes in every version
-- [Bugs and ideas](https://github.com/MiauwWare/AudioSync/issues): please let me know
+- [Report a bug or share an idea](https://github.com/MiauwWare/AudioSync/issues/new/choose): needs a free GitHub account
 
 <a href="https://ko-fi.com/miauwware"><img src="https://storage.ko-fi.com/cdn/kofi2.png?v=3" alt="Support me on Ko-fi" height="36"></a>
 
