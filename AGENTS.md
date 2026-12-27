@@ -57,4 +57,4 @@ Logo (`tools/make_logo.py`): gold cat-eared speaker, blue sync arrows.
 ## Slash commands
 
 `/async` or `/audiosync` → status · `on` / `off` · `restart` · `quiet` · `debug` ·
-`changelog` · `whatsnew` · `help`.
+`changelog` · `whatsnew` · `kofi` · `help`.

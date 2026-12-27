@@ -193,6 +193,7 @@ local HELP = {
     "/async debug - toggle showing every device event",
     "/async changelog - what's new",
     "/async whatsnew - toggle opening What's new after an update",
+    "/async kofi - buy me a coffee on Ko-fi",
 }
 
 function ns.RunCommand(msg)
@@ -217,6 +218,8 @@ function ns.RunCommand(msg)
     elseif cmd == "whatsnew" then
         db.showWhatsNew = not db.showWhatsNew
         ns.Print("Open What's new after an update " .. OnOff(db.showWhatsNew) .. ".")
+    elseif cmd == "kofi" or cmd == "ko-fi" then
+        ns.ShowSupport()
     else
         for _, line in ipairs(HELP) do ns.Print(line) end
         ns.Print(("Client: %s (%d). %s"):format(Compat.flavor, Compat.interface, ns.CREDIT))

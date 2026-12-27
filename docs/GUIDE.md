@@ -34,5 +34,6 @@ nothing runs in the background.
 | `/async help` | Lists the commands |
 | `/async changelog` | What's new |
 | `/async whatsnew` | Opens What's new by itself after an update (on or off) |
+| `/async kofi` | Buy me a coffee: shows the link to my Ko-fi page |
 
 `/audiosync` works too.

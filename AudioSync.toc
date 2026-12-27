@@ -12,3 +12,4 @@ Compat.lua
 Core.lua
 ChangelogData.lua
 Changelog.lua
+Support.lua
